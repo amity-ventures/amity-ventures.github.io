@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -11,8 +12,24 @@ const dataPath = path.join(rootDir, "data/site-content.json");
 const data = JSON.parse(fs.readFileSync(dataPath, "utf8"));
 
 validateData(data);
+syncHomeScript(data);
 syncIndexHtml(data);
 syncSkillMarkdown(data);
+
+function syncHomeScript(siteData) {
+  const filePath = path.join(rootDir, "assets/js/home.js");
+  let source = fs.readFileSync(filePath, "utf8");
+
+  source = replaceBlock({
+    source,
+    label: "home-member-data",
+    blockType: "js",
+    fallbackPattern: /const homeMemberData = \{[\s\S]*?\n\};/,
+    content: renderHomeMemberData(siteData),
+  });
+
+  writeIfChanged(filePath, source);
+}
 
 function syncIndexHtml(siteData) {
   const filePath = path.join(rootDir, "index.html");
@@ -23,7 +40,7 @@ function syncIndexHtml(siteData) {
     label: "human-portfolio",
     blockType: "html",
     fallbackPattern:
-      /        <div class="company-list">[\s\S]*?        <button class="show-more" id="show-more-btn" onclick="toggleMore\(\)">Show more<\/button>/,
+      /        <div class="company-list">[\s\S]*?        <button class="show-more" id="show-more-btn">Show more<\/button>/,
     content: renderHumanPortfolio(siteData),
   });
 
@@ -54,13 +71,12 @@ function syncIndexHtml(siteData) {
     content: `${renderAgentPortfolioList(siteData)}\n            </div>\n            <div class="agent-section">`,
   });
 
-  source = replaceBlock({
+  // Version home.js by its content so browsers never pair new HTML with old team data.
+  source = replacePattern(
     source,
-    label: "home-member-data",
-    blockType: "js",
-    fallbackPattern: /        const homeMemberData = \{[\s\S]*?        \};/,
-    content: renderHomeMemberData(siteData),
-  });
+    /assets\/js\/home\.js\?v=[\w-]*/,
+    `assets/js/home.js?v=${hashFile("assets/js/home.js")}`
+  );
 
   writeIfChanged(filePath, source);
 }
@@ -98,7 +114,7 @@ function renderHumanPortfolio(siteData) {
     ...more.map((company) => indent(renderHumanPortfolioCompany(company), 20)),
     "                </div>",
     "            </div>",
-    '            <button class="show-more" id="show-more-btn" onclick="toggleMore()">Show more</button>',
+    '            <button class="show-more" id="show-more-btn">Show more</button>',
   ].join("\n");
 }
 
@@ -212,11 +228,10 @@ function renderHomeMemberData(siteData) {
       boardUrls[company.name] = company.url;
     }
   }
-  const objectSource = [
+  return [
     `const homeMemberData = ${JSON.stringify(siteData.teamMembers, null, 4)};`,
     `const boardUrls = ${JSON.stringify(boardUrls)};`,
   ].join("\n");
-  return indent(objectSource, 8);
 }
 
 function renderSkillTeamTable(siteData) {
@@ -308,8 +323,8 @@ function replacePattern(source, pattern, content) {
 function getMarkers(label, blockType) {
   if (blockType === "js") {
     return {
-      start: `        // GENERATED: ${label}:start`,
-      end: `        // GENERATED: ${label}:end`,
+      start: `// GENERATED: ${label}:start`,
+      end: `// GENERATED: ${label}:end`,
     };
   }
 
@@ -361,6 +376,11 @@ function validateOrder(order, records, label) {
     }
     seen.add(id);
   }
+}
+
+function hashFile(relativePath) {
+  const contents = fs.readFileSync(path.join(rootDir, relativePath));
+  return crypto.createHash("sha256").update(contents).digest("hex").slice(0, 10);
 }
 
 function writeIfChanged(filePath, nextSource) {
