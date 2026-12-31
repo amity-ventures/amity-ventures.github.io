@@ -12,7 +12,7 @@ fi
 
 node scripts/sync-site-content.mjs
 
-if ! git diff --quiet -- index.html skill.md; then
-  git add -- index.html skill.md
+if ! git diff --quiet -- index.html assets/js/home.js skill.md; then
+  git add -- index.html assets/js/home.js skill.md
   echo "pre-commit: synced site content"
 fi

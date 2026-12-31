@@ -45,7 +45,7 @@ Companies can optionally have:
 
 ### How edits become HTML
 
-A build script at **`scripts/sync-site-content.mjs`** reads the JSON and injects generated HTML into `index.html` and `skill.md`. The generated blocks are wrapped in markers like:
+A build script at **`scripts/sync-site-content.mjs`** reads the JSON and injects generated content into `index.html`, `assets/js/home.js` and `skill.md`. The generated blocks are wrapped in markers like:
 
 ```html
 <!-- GENERATED: human-portfolio:start -->
@@ -53,7 +53,7 @@ A build script at **`scripts/sync-site-content.mjs`** reads the JSON and injects
 <!-- GENERATED: human-portfolio:end -->
 ```
 
-**You never need to run this script manually.** The pre-commit hook (`.githooks/pre-commit`) runs it automatically before every commit. If the JSON changes produce different HTML, the hook stages the updated `index.html` and `skill.md` for you.
+**You never need to run this script manually.** The pre-commit hook (`.githooks/pre-commit`) runs it automatically before every commit. If the JSON changes produce different HTML, the hook stages the updated `index.html`, `assets/js/home.js` and `skill.md` for you.
 
 The script also validates the JSON — it will error if:
 - An ID in an order array doesn't exist in the data
@@ -78,19 +78,20 @@ node scripts/sync-site-content.mjs
 | Hero section, nav, approach text, footer, testimonials | `index.html` (the non-generated parts) |
 | Privacy policy | `privacy-policy.html` |
 | Amity Reserve page | `reserve.html` |
-| 404 page / redirect logic | `404.html` |
+| Page behavior (modals, toggles, animations) | `assets/js/` |
+| 404 page / redirect logic | `404.html` / `assets/js/not-found-redirect.js` |
 | AI agent profile | `skill.md` (non-generated parts) |
 
 ## What NOT to edit by hand
 
-Do not manually edit the blocks between `GENERATED` markers in `index.html` or `skill.md`. These are overwritten by the sync script on every commit. Your changes will be lost.
+Do not manually edit the blocks between `GENERATED` markers in `index.html`, `assets/js/home.js` or `skill.md`. These are overwritten by the sync script on every commit. Your changes will be lost.
 
 The generated blocks are:
 - `human-portfolio` — the portfolio company grid
 - `team-home-list` — team member buttons
 - `agent-team-list` — agent view team table
 - `agent-portfolio-list` — agent view portfolio list
-- `home-member-data` — the JavaScript object containing team data for the modal
+- `home-member-data` — the JavaScript object containing team data for the modal (in `assets/js/home.js`)
 
 ## Adding images
 
@@ -104,7 +105,7 @@ The old site had different URL routes. These are preserved via two mechanisms:
 
 ### 1. Directory-based redirects
 
-Small HTML files that do an instant `meta http-equiv="refresh"` + JS redirect:
+Small HTML files that do an instant `meta http-equiv="refresh"` redirect:
 
 | Old URL | Redirects to | File |
 |---------|-------------|------|
@@ -125,7 +126,7 @@ Small HTML files that do an instant `meta http-equiv="refresh"` + JS redirect:
 
 ### 2. 404.html fallback redirects
 
-If a directory redirect doesn't catch the URL, the `404.html` page has JavaScript that maps old paths:
+If a directory redirect doesn't catch the URL, the `404.html` page loads `assets/js/not-found-redirect.js`, which maps old paths:
 
 ```
 /portfolio      → /#companies
@@ -155,6 +156,9 @@ This provides a double safety net — the directory files handle most cases, and
 ├── scripts/
 │   └── sync-site-content.mjs  JSON → HTML sync script
 ├── assets/
+│   ├── css/                Font declarations and page-specific styles
+│   ├── fonts/              Self-hosted web fonts
+│   ├── js/                 Page scripts
 │   ├── images/             Team photos and company logos
 │   └── favicon/            Favicon files
 ├── .githooks/
@@ -165,6 +169,17 @@ This provides a double safety net — the directory files handle most cases, and
 ├── amity-reserve/          Redirect stub for old /amity-reserve URL
 └── privacy-policy/         Redirect stub for old /privacy-policy URL
 ```
+
+## Content Security Policy
+
+Every page has a `Content-Security-Policy` `<meta>` tag that only allows files from this site. The browser will block:
+
+- Inline `<script>`, `<style>`, `onclick="..."` and `style="..."`. Put code in `assets/js/` and styles in a `.css` file instead.
+- Scripts, styles, fonts, images, video, embeds or requests from other domains. Host the file in `assets/`, or add the domain to the policy on that page.
+
+Ordinary links to other sites are not affected. If something doesn't load, the browser console says which rule blocked it.
+
+When you change a file in `assets/css/` or `assets/js/`, bump its `?v=` number in the HTML (`home.js` is versioned automatically by the sync script).
 
 ## Notable features
 

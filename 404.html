@@ -2,72 +2,16 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Page not found – Amity Ventures</title>
-    <link rel="shortcut icon" href="assets/favicon/amity-favicon.jpg" type="image/x-icon">
-    <link rel="apple-touch-icon" href="assets/favicon/amity-webclip.jpg">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,500;1,400;1,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=20260309">
-    <script>
-        (function () {
-            var path = window.location.pathname.replace(/\/+$/, '');
-            var map = {
-                '/portfolio': '/#companies',
-                '/team': '/#team',
-                '/privacy-policy': '/privacy-policy.html',
-                '/amity-reserve': '/reserve.html',
-                '/reserve': '/reserve.html',
-                '/skill.md': '/skill.md'
-            };
-            if (map[path]) {
-                window.location.replace(map[path]);
-                return;
-            }
-            if (path.indexOf('/team/') === 0) {
-                window.location.replace('/#team');
-            }
-        })();
-    </script>
-    <style>
-        .not-found {
-            min-height: calc(100vh - 200px);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-            padding: 4rem 2rem;
-        }
-        .not-found h1 {
-            font-family: 'Crimson Pro', serif;
-            font-weight: 400;
-            font-size: 3rem;
-            margin: 0 0 1rem;
-        }
-        .not-found p {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.85rem;
-            letter-spacing: 0.03em;
-            color: #888;
-            margin: 0 0 2rem;
-        }
-        .not-found a {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.8rem;
-            letter-spacing: 0.05em;
-            text-transform: uppercase;
-            color: inherit;
-            text-decoration: none;
-            border-bottom: 1px solid currentColor;
-            padding-bottom: 2px;
-            transition: opacity 0.2s;
-        }
-        .not-found a:hover {
-            opacity: 0.6;
-        }
-    </style>
+    <link rel="shortcut icon" href="/assets/favicon/amity-favicon.jpg" type="image/x-icon">
+    <link rel="apple-touch-icon" href="/assets/favicon/amity-webclip.jpg">
+    <link rel="stylesheet" href="/assets/css/fonts.css?v=20261231">
+    <link rel="stylesheet" href="/styles.css?v=20260309">
+    <link rel="stylesheet" href="/assets/css/not-found.css?v=20261231">
+    <script src="/assets/js/not-found-redirect.js?v=20261231"></script>
+    <script src="/assets/js/lp-login.js?v=20261231" defer></script>
 </head>
 <body>
     <nav class="nav-scrolled">
@@ -91,9 +35,9 @@
         <span class="footer-restraint-quote">Taste is revealed in restraint</span>
         <span class="footer-location">Presidio, San Francisco, CA</span>
         <div class="footer-links">
-            <a href="privacy-policy.html">Privacy Policy</a>
-            <a href="#" onclick="document.getElementById('lp-login-modal').classList.add('active');return false;">LP Login</a>
-            <a href="reserve.html">Amity Reserve</a>
+            <a href="/privacy-policy.html">Privacy Policy</a>
+            <a href="#" id="lp-login-open">LP Login</a>
+            <a href="/reserve.html">Amity Reserve</a>
         </div>
         <div class="footer-disclosures">
             <p>Amity Ventures LLC is a registered investment adviser with the Securities and Exchange Commission. Registration does not imply a certain level of skill or training.</p>
@@ -103,9 +47,9 @@
     </footer>
 
     <!-- LP Login Modal -->
-    <div id="lp-login-modal" class="lp-modal-overlay" onclick="if(event.target===this)this.classList.remove('active')">
+    <div id="lp-login-modal" class="lp-modal-overlay">
         <div class="lp-modal">
-            <button class="lp-modal-close" onclick="document.getElementById('lp-login-modal').classList.remove('active')">&times;</button>
+            <button class="lp-modal-close">&times;</button>
             <h3 class="lp-modal-title">LP Login</h3>
             <p class="lp-modal-subtitle">Select your fund portal</p>
             <div class="lp-modal-options">
@@ -120,10 +64,5 @@
             </div>
         </div>
     </div>
-    <script>
-        document.addEventListener('keydown', function(e) {
-            if (e.key === 'Escape') document.getElementById('lp-login-modal').classList.remove('active');
-        });
-    </script>
 </body>
 </html>
